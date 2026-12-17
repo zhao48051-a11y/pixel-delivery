@@ -1,0 +1,23 @@
+/* 提示跟随弹窗标题，触屏和矮横屏优先留出操作区域。 */
+.menu-hint{display:flex;align-items:center;justify-content:center;gap:6px;color:#d2defc;font-size:15px;line-height:1.2;margin:14px 0 0}
+.menu-hint kbd{display:inline-grid;background:#17223f;border:1px solid #8ea8cd;border-bottom-width:3px;height:23px;color:#adffdf;font-size:15px;padding:0 5px}
+.menu-hint kbd:not(:first-child){margin-left:8px}
+#sheet .sheet-head:has(.menu-hint){flex-wrap:wrap;row-gap:0;z-index:5}
+#sheet .menu-hint{order:3;flex-basis:100%;justify-content:flex-start;margin:3px 0 0;padding-bottom:7px;border-bottom:2px solid #41567d}
+#sheet{scroll-padding-top:88px;scroll-padding-bottom:8px}
+#sheet:has(.walk-field){scroll-padding-top:55px}
+@media(max-width:480px),(max-height:540px),(pointer:coarse){
+  .menu-hint{display:none}
+  #sheet{scroll-padding-top:60px}
+}
+/* 金色表示主要动作，明亮的青白色边框只表示当前键盘选择。夜间列表内描边避免被裁切。 */
+dialog :is(button:not(.key),input,select):focus-visible,
+#sheet :is(button,input,select):focus-visible,
+#night button:not(.key):focus-visible,#ride #rideCall button:focus-visible{
+  outline:3px solid #85ffef;outline-offset:0;filter:brightness(1.14)
+}
+#night .n-list button:focus-visible,#ride #rideCall button:focus-visible{outline-offset:-3px}
+#sheet :is(.walk-tag,.district-name,.map-plug,.quest-pin):focus-visible{z-index:3;outline-color:white;box-shadow:0 0 0 5px #14203c}
+#sheet .district-name:focus-visible span{visibility:visible;display:block}
+/* 让订单文字和按键一起进入视野，选到下一单时也看得见价格与地点。 */
+#sheet .offer button{scroll-margin-top:115px;scroll-margin-bottom:12px}

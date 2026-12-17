@@ -1,0 +1,348 @@
+/* 离职步行使用横向像素镜头。窄屏先看清公司大门，再向车行平移。 */
+#street,#ride{height:100dvh;position:relative;isolation:isolate;overflow:hidden;touch-action:none;background:#201b38}
+.avenue{width:max(100vw,154dvh);aspect-ratio:480/270;position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);background:url("assets/street.png") center / 100% 100%;image-rendering:pixelated}
+.walker{position:absolute;left:calc(13.75% + 45% * var(--walk,0));bottom:22.59%;width:14.1667%;height:30.741%;background:url("assets/walk.png") var(--foot,0%) center/300% 100%;image-rendering:pixelated}
+.lease{position:absolute;inset:auto 0 0;display:grid;justify-items:center;gap:.6vh;padding:2vh 8px max(2dvh,env(safe-area-inset-bottom));background:linear-gradient(transparent,#130f28bb 30%,#17172f 100%);text-align:center}
+#quip{text-shadow:var(--shadow);font-size:clamp(17px,2.8dvh,26px)}
+#rent{font-size:min(6.4vw,clamp(18px,3dvh,28px));min-height:clamp(52px,8dvh,84px);width:min(95%,19em)}
+#skipWalk{color:var(--gold);min-height:44px;padding:0 1em;text-shadow:var(--shadow)}
+@media(max-aspect-ratio: 7/5){
+  .avenue{width:max(106vw,112dvh);top:45%;left:calc(-4% * var(--walk));transform:translate(calc(-1 * (100% - 104vw) * var(--walk)),-50%)}
+  .lease{bottom:5%;background:none}
+}
+@media(max-aspect-ratio: 3/4){
+  .avenue{width:111dvh;top:43%;left:0;transform:translate(calc((100vw - 100%) * (.08 + .81 * var(--walk))),-50%)}
+  .lease{bottom:6%}
+}
+@media(min-aspect-ratio: 2/1){.avenue{top:42%}#quip{font-size:16px}#rent{min-height:44px}}
+
+/* 跑单界面。控制条始终贴边，中心留给骑手、店牌与交通。 */
+body:is([data-place=ride],[data-place=night]) .hud{left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}
+body:is([data-place=ride],[data-place=night]) .tool{width:44px;--b:2px}
+body:is([data-place=ride],[data-place=night]) .tools{gap:6px}
+#city{height:100%;width:100%;image-rendering:pixelated;touch-action:none;outline-offset:-4px}
+#ride,#sheet{--frame:#11162e;--fog:#b9d8f1;--panel:#243252;--hi:#ffdc59;--mint:#92f6c3;--lo:#151e37;--line:#526892;font:400 clamp(17px,1.5vw,24px)/1.32 var(--face)}
+#ride button,#stick,#roadNote:not(:empty),#award{background:var(--panel);color:var(--paper);border:3px solid var(--frame);box-shadow:inset 0 2px #62759a,inset 0 -3px #162340,0 3px #13133144;padding:7px .72em 10px;min-height:44px}
+#ride button:active,#ride button.moving,#ride button.tracked{box-shadow:inset 0 0 0 2px var(--hi);color:var(--hi)}
+#ride button:disabled{filter:saturate(.3);color:#96a0bb}
+#ride #meters,#tracking,#drive,#dock,#stick,#roadNote,#compass,#award{position:absolute}
+#ride #meters{top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:5px .75em 7px;min-height:44px;color:var(--hi);white-space:nowrap}
+#tracking{left:max(14px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 55px);display:grid;gap:5px;max-width:49%}
+#tracking button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#18203bea;line-height:1.26;padding:.45em .7em}
+#tracking small{font-size:.85em;color:#d8edff}
+#compass{width:38px;height:38px;transform:translate(-50%,-50%) rotate(var(--turn));pointer-events:none;filter:drop-shadow(0 2px #18182b)}
+#compass:before,#compass:after{content:'';position:absolute;inset:0;background:var(--frame);clip-path:polygon(0 0,100% 50%,0 100%,24% 50%)}
+#compass:after{inset:6px;background:var(--hi)}
+#roadNote,#award{pointer-events:none;left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:90%;bottom:25%;font-size:19px}
+#roadNote:empty{display:none}
+#award{--panel:#523c62;--frame:#180f2e;z-index:60;top:14%;bottom:auto;color:var(--gold)}
+#stick{left:max(3vw,env(safe-area-inset-left));width:clamp(108px,18dvh,150px);aspect-ratio:1;border-radius:50%;bottom:max(28px,5dvh);background:#162749ac;outline:3px solid #f1edd48f}
+#stick:before,#stick:after{content:'';position:absolute;left:10%;top:45%;width:80%;height:10%;background:#ece7c9b0}
+#stick:after{transform:rotate(90deg)}
+#stick i{display:block;position:absolute;z-index:1;left:28%;top:28%;width:44%;height:44%;border-radius:50%;background:#ffcb49;box-shadow:inset 0 4px #fff7af,inset 0 -6px #dc7725,0 0 0 4px #181933;pointer-events:none}
+#drive{bottom:max(28px,5dvh);right:max(3vw,env(safe-area-inset-right));display:grid;grid-template-columns:6.8em 5.6em;gap:7px}
+#drive button{height:clamp(50px,7.2dvh,70px);font-size:1.05em;min-width:0;padding-inline:4px}
+#drive #sprint{grid-column:2;height:44px;font-size:.9em}
+/* 左侧空位只在低电或到柜时显示，按住前往时右手不会误触换电。 */
+#drive #charge{grid-column:1;grid-row:1;height:44px;border-color:var(--frame);color:var(--mint);padding-inline:4px}
+#drive #charge.ready{color:#12213c;background:var(--mint);box-shadow:inset 0 3px #c7ffe4,inset 0 -4px #2eaa98}
+#ride #meters.low{color:#ffb074;box-shadow:inset 0 -4px #ef7350,inset 0 2px #62759a}
+#ride #meters.empty{color:#fff6bd;background:#a12c46}
+#drive #guide{grid-column:1}
+#drive #act:enabled,#dock #phone{color:var(--frame);background:var(--hi);box-shadow:inset 0 3px #fff49d,inset 0 -4px #df8223,0 2px #11162e66}
+#dock{bottom:max(28px,5dvh);left:50%;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}
+/* 键帽随按钮一起点击。用属性生成快捷键，接单数量、交互动作和灯号改变时不丢提示。 */
+#ride button[data-key]{display:flex;align-items:center;justify-content:center;gap:.36em;white-space:nowrap}
+#ride button[data-key]:after,#stick span{
+  content:attr(data-key);display:grid;place-items:center;flex:none;
+  min-width:1.33em;padding:0 .22em .08em;border:1px solid #91acd5;border-bottom-width:3px;
+  background:#101b33;color:#fff4c2;font:400 max(14px,.88em)/1.12 var(--face);
+  pointer-events:none;
+}
+#ride :is(#phone,#act:enabled,.ready)[data-key]:after{border-color:#3b4871}
+#ride button[data-key]:is(:active,.moving):after{background:var(--hi);color:var(--frame);border-color:#de9231}
+#stick span{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);letter-spacing:.12em;padding-inline:.36em}
+#ride button,#stick{touch-action:none;-webkit-touch-callout:none;user-select:none}
+#ride button:hover:enabled,#sheet button:hover:enabled{filter:brightness(1.15)}
+@media(max-width:960px){
+  #ride{font-size:17px}
+  #dock{bottom:max(11px,env(safe-area-inset-bottom))}
+  #drive,#stick{bottom:calc(max(11px,env(safe-area-inset-bottom)) + 64px)}
+  #roadNote{bottom:32%;font-size:16px}
+  #drive button{min-width:0;min-height:44px;height:48px;font-size:17px;padding-inline:.54em}
+  #stick{width:103px}
+}
+@media(max-width:760px){
+  #ride #meters{top:calc(max(12px,env(safe-area-inset-top)) + 51px);height:36px;min-height:36px;padding:3px .5em 5px;font-size:clamp(14px,4.1vw,18px);width:max-content}
+  #tracking{top:calc(max(12px,env(safe-area-inset-top)) + 94px);left:10px;max-width:96%;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
+  #tracking button{padding:5px 8px;pointer-events:auto;font-size:15px;min-height:44px}
+  #tracking small{font-size:13px}
+  #roadNote{font-size:15px}
+  #compass{width:29px;height:29px}
+}
+@media(max-width:370px){#ride{font-size:15px}#drive button{font-size:15px}#stick{width:92px}}
+@media(max-height:540px) and (orientation:landscape){
+  #stick{bottom:14px;width:90px}#drive{bottom:14px;gap:4px}#dock{bottom:14px;left:45%;gap:2px}
+  #drive button,#dock button{font-size:14px;height:44px;min-height:44px;padding-inline:8px}
+  #ride #meters{top:12px;left:42%;font-size:15px;max-width:58vw}
+  #tracking{top:65px;max-width:31vw;grid-template-columns:1fr;display:grid;gap:2px}
+  #tracking button{padding:4px 9px;font-size:14px;min-height:44px}
+  #roadNote{bottom:21%;font-size:14px}
+}
+
+/* 手机与地图共用游戏内面板；小屏在面板内滚动，选择订单时不走时钟。 */
+#sheet{width:min(94vw,480px);max-height:91dvh;overscroll-behavior:contain;text-align:left;padding:18px 20px 22px;font-size:clamp(18px,1.48vw,22px);scrollbar-width:thin}
+#sheet::backdrop{background:#1015288c}
+#sheet .sheet-head{position:sticky;top:-18px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;margin:-6px 0 8px;background:#242f51;z-index:1}
+#sheet h2{font-size:1.32em;margin:0;line-height:1.25}
+.dismiss{height:44px;min-width:44px;font-size:1.45em}
+#sheet p{margin:.72em 0;font-size:1em;color:#e8ecfa}
+#sheet .offer{margin:10px 0;padding:10px 12px;border:2px solid var(--line);background:#18233f;box-shadow:0 3px var(--frame)}
+.offer b{float:right;font-weight:400;color:var(--hi)}
+.offer .trip{color:var(--mint);font-size:.9em;margin-block:4px}
+.offer small{font-size:.82em;color:var(--fog)}
+#sheet .choice,#sheet .choices>button,#sheet select{background:#394970;color:#fff8df;border:2px solid var(--frame);box-shadow:inset 0 2px #667d9c,inset 0 -3px #1e2948;min-height:46px;padding:6px 9px 9px;width:100%;margin-top:7px;text-align:center;font-size:1em;font-family:inherit}
+.choices{display:flex;gap:6px}
+#sheet .choices.phone-tabs{font-size:.9em}
+#sheet .choices.phone-tabs button{padding-inline:2px}
+#sheet .sunny,#sheet .choices button.sunny{background:var(--hi);color:#131936;box-shadow:inset 0 2px #fff4b5,inset 0 -4px #df862d}
+#sheet button:disabled{cursor:default;opacity:.6}
+/* 海图用完整海岛作底，不裁剪海岸和环路。大屏右侧看门面细节，触屏改为下方选点。 */
+#sheet.wide{width:min(96vw,1200px,calc(110dvh + 170px));padding:14px 18px 18px}
+#sheet.wide .sheet-head{top:-14px;margin-bottom:6px}
+#sheet .map-here{color:var(--mint);margin-left:auto;white-space:nowrap}
+.chart{display:grid;grid-template-columns:minmax(0,1fr) clamp(186px,21vw,248px);gap:15px;align-items:center;font-size:clamp(16px,1.36vw,20px)}
+#sheet .district{position:relative;border:3px solid var(--frame);background:#36acda;isolation:isolate}
+#sheet .map{display:block;width:100%;height:auto}
+#sheet .district-name{position:absolute;transform:translate(-50%,-50%);width:12%;height:12%;display:grid;place-items:end center;white-space:nowrap}
+.district-name span{background:#151e37e6;color:#fff9d8;box-shadow:0 2px #0e1528;line-height:1.3;padding:1px 5px 2px;font-size:clamp(13px,1.14vw,18px);pointer-events:none}
+.district-name.delivery span{background:#a33241;color:#fffed1}
+.district-name.at-rider span{visibility:hidden}
+.district-name[aria-pressed=true] span{background:var(--hi);color:var(--lo)}
+#sheet .district-name:is(:focus-visible,:hover) span{outline:2px solid white}
+#sheet .quest-pin{position:absolute;transform:translate(-50%,-50%);font-size:20px;text-align:center;color:#12213c;background:#82ffc9;line-height:25px;width:24px;border:2px solid var(--frame);box-shadow:inset 0 2px #e0ffd4,0 2px #11162e;cursor:pointer}
+#sheet .quest-pin:before{content:'';position:absolute;inset:-9px}
+.map-rider{position:absolute;transform:translate(-50%,calc(-100% - 9px));width:clamp(37px,4.4vw,61px);aspect-ratio:1;background:#a8fff4;pointer-events:none;border-radius:50%;border:3px solid #151a37;box-shadow:inset 0 0 0 3px white,0 0 0 2px white,0 3px 0 2px #122447}
+.map-rider canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.map-rider:before,.map-rider:after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);width:22px;height:15px;background:var(--lo);clip-path:polygon(0 0,100% 0,50% 100%)}
+.map-rider:after{background:#8affef;width:15px;height:10px}
+#sheet .map-desc{color:var(--hi);text-align:center;margin:.55em auto .1em;line-height:1.3}
+/* 省下的路程单独成行，防止单位在窄面板折行。 */
+#sheet .route-saving{display:block;color:var(--mint);white-space:nowrap}
+.map-detail{width:100%;image-rendering:pixelated;border:3px solid var(--lo)}
+#sheet .map-side button,#sheet .map-side select{font-size:inherit;min-height:44px}
+#sheet .map-side .quest-link{color:var(--mint)}
+#sheet .map-side .power-link{color:var(--mint)}
+/* 像素闪电浮在商铺的屋角，与绿色柜子一致。小屏隐藏普通地名时仍能找到换电点。 */
+#sheet .map-plug:before,#sheet .map-side .power-link:before{
+  content:'';width:16px;height:19px;display:inline-block;background:#a2ffb4;
+  clip-path:polygon(50% 0,95% 0,63% 38%,98% 38%,24% 100%,40% 56%,4% 56%);
+}
+/* 闪电拥有独立的触控区域，不再借用店铺的点击动作。 */
+#sheet .map-plug{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:32px;height:32px;filter:drop-shadow(1px 2px #14273e) drop-shadow(-1px -1px #14273e)}
+#sheet .map-plug:is(:hover,:focus-visible):before{background:var(--hi)}
+#sheet .map-side .power-link:before{vertical-align:middle;margin-right:4px}
+#sheet .map-side .work-link{color:#ffdbbc}
+@media(max-width:820px),(max-height:649px) and (max-aspect-ratio:3/2){
+  #sheet.wide{width:min(96vw,74dvh);padding:12px}
+  .chart{display:block}
+  #sheet .map-detail,#sheet .map-side .map-return{display:none}
+  .map-side{display:grid;grid-template-columns:1fr 1fr;column-gap:5px}
+  #sheet .map-desc,.map-links{grid-column:1/-1}
+  .map-links{display:flex;gap:5px;flex-wrap:wrap}
+  #sheet .map-links button{flex:1 1 42%;font-size:15px}
+  #sheet .map-here{font-size:14px}
+  #sheet.wide .sheet-head{gap:2px;font-size:15px;top:-12px}
+  #sheet .map-side select{min-width:0}
+}
+@media(max-width:610px){
+  /* 靠近北岸时让头像朝下展开，定位尖角仍然落在骑手的世界坐标上。 */
+  .map-rider.north{transform:translate(-50%,9px) scaleY(-1)}
+  .map-rider.north canvas{transform:scaleY(-1)}
+  #sheet .district-name{height:18%;width:14%}
+  #sheet .district-name span{margin-bottom:10px}
+  .district-name span{display:none}
+  .district-name:is(.delivery,[aria-pressed=true],:focus-visible) span{display:block;font-size:13px;padding-inline:2px}
+  #sheet .quest-pin{font-size:16px;line-height:18px;width:18px;transform:translate(-50%,-50%) translateX(var(--nudge,0px))}
+  #sheet .map-side button,#sheet .map-side select{font-size:15px;padding-inline:4px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #sheet.wide{width:min(97vw,calc(132dvh + 118px));padding:8px 12px 12px;max-height:96dvh}
+  #sheet.wide .sheet-head{top:-8px;min-height:38px;margin:0 0 3px}
+  .chart{display:grid;grid-template-columns:minmax(0,1fr) 182px;gap:8px}
+  #sheet .quest-pin{font-size:16px;line-height:18px;width:18px;transform:translate(-50%,-50%) translateX(var(--nudge,0px))}
+  .chart .map-detail,.chart .map-return{display:none}
+  .map-side,.map-links{display:block}
+  #sheet .map-desc{margin-top:0}
+  #sheet .map-links button,#sheet .map-side button,#sheet .map-side select{min-height:37px;font-size:15px;margin-top:4px;padding-block:4px}
+  .district-name:not(.delivery,[aria-pressed=true],:focus-visible) span{display:none}
+}
+@media(max-width:359px){#sheet .map-here{display:none}}
+
+/* 委托和订单分区域，走到门前时高亮同一个 J 键。 */
+#ride #errand{position:absolute;font-size:clamp(15px,1.35vw,20px);padding-inline:10px;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 55px);color:var(--mint)}
+#ride #errand.ready{background:var(--mint);color:var(--frame);box-shadow:inset 0 3px #e9ffca,inset 0 -4px #33ad9a,0 3px #15254966}
+@media(max-width:760px){
+  #ride #errand{right:10px;top:calc(max(12px,env(safe-area-inset-top)) + 94px);max-width:40%;padding-inline:4px;font-size:clamp(12px,3.75vw,15px)}
+  #ride #tracking{max-width:56%}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #ride #errand{top:65px}
+}
+#sheet .morning-art{height:98px;background:url("assets/sky.png") 57% 50%/cover;image-rendering:pixelated;border:3px solid var(--frame)}
+/* 现金进度按应付房租计算，不把已预付的部分算进玩家可动用的余额。 */
+.rent-slip{background:var(--lo);border:2px solid var(--frame);padding:11px 14px;color:#ffdcb7;font-size:.95em}
+.rent-slip>div:first-child{display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;color:#ffad8a}
+.rent-slip strong{color:var(--hi);font-weight:400}
+.rent-slip small{display:block;margin-top:5px;color:var(--fog)}
+.rent-track{height:10px;margin:10px 0;background:#394970}
+.rent-track i{display:block;height:100%;background:var(--mint);border-bottom:3px solid #37ad98}
+.offer .power-warning,#sheet .power-warning{color:#ffba8a;font-size:.88em}
+.readings,.filters{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.readings div,.filters label{background:var(--lo);padding:8px}
+.readings b{float:right;font-weight:400;color:var(--hi)}
+.filters input{display:block;width:100%;margin-top:4px;font:inherit}
+.filters label:last-child{grid-column:span 2;display:flex;justify-content:space-between}
+.filters input[type=checkbox]{width:20px;height:20px}
+@media(max-width:460px){
+  #sheet{padding:14px;font-size:17px}
+  #sheet .sheet-head{top:-14px}
+  .offer small{font-size:15px}
+}
+
+/* 行动牌对准骑手上方，亮黄表示下一步、薄荷绿表示已到，红色只用来报警。 */
+#mission,#rush{position:absolute}
+#mission{top:calc(max(12px,env(safe-area-inset-top)) + 54px);left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:5px;max-width:46%;pointer-events:none}
+#mission button{pointer-events:auto}
+#ride #nextAction,#ride #rush{display:grid;text-align:center;gap:2px;font-size:clamp(16px,1.42vw,22px);padding:7px 15px 9px;line-height:1.14}
+#ride #nextAction{background:#ffd94c;color:#121832;box-shadow:inset 0 3px #fff5a5,inset 0 -4px #e68e22,0 4px #11162e88;min-width:13em}
+#ride #nextAction.arrived,#ride #neighbor.ready,#drive #act.ready{background:#84ffd1;color:#101c38;box-shadow:inset 0 3px #dbfff3,inset 0 -4px #2eac96,0 3px #11162e88}
+#nextAction strong,#rush strong{font-weight:400;font-size:1.12em}
+#nextAction strong:before{content:'▶ ';font-size:.8em}
+#nextAction.arrived strong:before{content:'◆ '}
+#nextAction small,#rush small{font-size:.94em}
+#warnings{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;width:max-content;max-width:44vw}
+#ride #warnings button,#sway{background:#ac253f;border:2px solid #331828;box-shadow:inset 0 2px #ff7f77,0 3px #11162e66;color:#fffced;min-height:35px;padding:4px 9px;font-size:clamp(15px,1.3vw,19px);white-space:nowrap}
+#sway{background:var(--panel);border-color:var(--frame);box-shadow:none;display:flex;gap:6px;align-items:center}
+#sway.danger{background:#ac253f}
+#sway i{width:60px;height:11px;background:linear-gradient(to right,#ffdc59 var(--fill),#11162e var(--fill))}
+#ride #rush{left:3vw;bottom:calc(max(28px,5dvh) + clamp(108px,18dvh,150px) + 70px);background:#482747;color:#ffeb9e;border:3px solid #201532;box-shadow:inset 0 3px #9b4763,0 4px #11162e55}
+#ride #rush.grab{background:#ae3432;color:#fff7da;box-shadow:inset 0 3px #ff8761,inset 0 -3px #762037,0 4px #11162e55}
+#sheet .offer.express{border-color:#ff9669}
+#ride #roadNote:not(:empty),#award{background:#131d38;color:#fff9dc;box-shadow:0 4px #10152e70;border:3px solid #ffdc59;line-height:1.3;font-size:clamp(18px,1.65vw,27px);padding:9px 16px;max-width:min(44%,660px);bottom:21%}
+#ride #roadNote.warning:not(:empty){background:#982638;border-color:#ffdb9a}
+#award{top:auto;bottom:31%;max-width:92%;background:#463253;color:#fff1a0}
+#drive #drift{grid-column:1;grid-row:1;height:44px;color:var(--mint);font-size:.9em}
+#drive:has(#charge:not([hidden])) #drift{grid-row:auto;position:absolute;right:0;bottom:calc(100% + 6px);width:max-content;min-width:6.3em}
+#ride #tracking button{border-width:2px}
+#ride #tracking button.tracked{color:#fff6bf}
+#ride #tracking small{color:#eff6ff}
+#ride #dock button{padding-inline:.55em}
+/* 低电和紧急订单只在首次出现时轻跳一下，关闭动效后不跨越按钮原有区域。 */
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still) :is(#nextAction.arrived,#warnings button,#rush.grab,#rideCall):not([hidden]){animation:signal-in .32s steps(3)}
+}
+@keyframes signal-in{from{translate:0 6px;filter:brightness(1.35)}to{translate:0;filter:none}}
+/* 窄屏上方左侧保留目标，右侧显示订单。来电时临时收起普通任务，警告始终可点。 */
+@media(max-width:960px){
+  #ride #rush{bottom:calc(max(11px,env(safe-area-inset-bottom)) + 235px);font-size:15px;padding:6px 8px 8px}
+  #ride #roadNote:not(:empty){bottom:33%;font-size:16px;max-width:60%}
+  #ride #dock button{padding-inline:clamp(5px,1.8vw,12px)}
+}
+@media(max-width:760px){
+  #ride #dock{gap:3px;font-size:clamp(15px,3.8vw,18px)}
+  #ride #dock button{padding-inline:4px;gap:3px}
+  #mission{top:calc(max(12px,env(safe-area-inset-top)) + 94px);left:9px;max-width:55vw;transform:none;justify-items:start}
+  #ride #nextAction{min-width:0;width:54vw;font-size:clamp(14px,3.9vw,17px);padding:6px 2px 8px}
+  #warnings{max-width:55vw;justify-content:flex-start}
+  #ride #warnings button,#sway{font-size:14px;min-height:30px;padding:4px 6px}
+  #ride #tracking{left:auto;right:10px;top:calc(max(12px,env(safe-area-inset-top)) + 144px);max-width:39vw;display:grid;gap:2px}
+  #tracking button{width:100%;font-size:clamp(13px,3.45vw,15px);line-height:1.18;padding:5px;min-height:36px}
+  #tracking button:not(.tracked) small{display:none}
+  #tracking small{font-size:13px}
+  #ride #rush{left:auto;right:3vw;bottom:calc(max(11px,env(safe-area-inset-bottom)) + 177px);font-size:14px}
+  #ride:has(#charge:not([hidden])) #rush{left:3vw;right:auto;font-size:13px}
+  #ride #roadNote:not(:empty){bottom:calc(max(11px,env(safe-area-inset-bottom)) + 244px);max-width:94vw;padding:7px 10px}
+  #ride.radio-live #tracking,#ride.radio-live #errand{display:none}
+  #ride.radio-live #rideCall{top:calc(max(12px,env(safe-area-inset-top)) + 160px)}
+  #ride.radio-live #warnings{position:absolute;left:55vw;max-width:40vw;top:0}
+  #ride.radio-live #warnings button{font-size:13px;padding-inline:3px}
+}
+@media(max-width:760px) and (max-height:720px) and (orientation:portrait){
+  #ride #roadNote:not(:empty){bottom:calc(max(11px,env(safe-area-inset-bottom)) + 166px);font-size:14px;max-width:94vw;padding:5px}
+  #ride #stick{width:82px}
+  #ride #rush{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 192px);right:10px;padding:4px;font-size:13px}
+  #ride #tracking button:not(.tracked),#ride.radio-live #rush{display:none}
+}
+/* 矮横屏把目标移到左栏，防止横向手柄占用骑手正前方。 */
+@media(orientation:landscape) and (max-height:540px){
+  #mission{top:64px;left:9px;transform:none;justify-items:start;max-width:32vw}
+  #ride #nextAction{min-width:0;width:31vw;font-size:14px;line-height:1.1;padding:4px 1px 6px}
+  #ride #tracking{display:none}
+  #warnings{justify-content:flex-start;max-width:32vw}
+  #ride #warnings button,#sway{font-size:13px;padding:3px;min-height:27px}
+  #ride #dock{font-size:14px;gap:2px;left:calc(50% - 42px);bottom:12px}
+  #ride #dock button{font-size:14px;padding-inline:4px;gap:3px}
+  #ride #drive{right:10px;grid-template-columns:96px 84px}
+  #ride #drive button{padding-inline:2px;font-size:14px;gap:3px}
+  #ride #roadNote:not(:empty){bottom:20%;max-width:36%;font-size:14px;padding:5px}
+  #ride #rush{top:64px;bottom:auto;left:auto;right:10px;font-size:14px;padding:4px}
+  #ride #errand{top:124px}
+  #ride.radio-live #rush{display:none}
+  #ride.radio-live #rideCall{top:64px}
+  #ride.radio-live #warnings{position:static}
+  #ride #meters{top:12px;left:42%;font-size:14px}
+}
+/* 来电保留三条警告的空间。超时、电量和晃动不因同屏显示其他订单而被挤出。 */
+@media(min-width:761px) and (max-width:1150px) and (min-height:541px){
+  #ride.radio-live #rideCall{top:calc(max(12px,env(safe-area-inset-top)) + 128px)}
+  #ride.radio-live #warnings{max-width:max(170px,calc(100vw - 650px));translate:min(0px,calc(50vw - 416px)) 0}
+  #ride.radio-live #warnings button{font-size:14px}
+}
+@media(max-width:760px) and (orientation:portrait){
+  #tracking small{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #ride #tracking button{min-width:0}
+  #ride #warnings button{width:max-content}
+  #ride.radio-live #warnings #sway{position:absolute;width:max-content;top:65px;left:-55vw;min-height:26px;padding:2px 7px}
+  #ride.radio-live:has(#sway:not([hidden])) #rideCall{top:calc(max(12px,env(safe-area-inset-top)) + 190px)}
+  #ride #rush{padding-inline:6px}
+  #ride:has(#charge:not([hidden])) #rush{max-width:calc(94vw - 120px)}
+}
+@media(orientation:portrait) and (max-height:720px){
+  #ride.radio-live #meters{visibility:hidden}
+  #ride.radio-live #mission{top:calc(max(12px,env(safe-area-inset-top)) + 50px)}
+  #ride.radio-live #rideCall{top:calc(max(12px,env(safe-area-inset-top)) + 118px)}
+  #ride.radio-live:has(#sway:not([hidden])) #rideCall{top:calc(max(12px,env(safe-area-inset-top)) + 145px)}
+  #ride.radio-live #rideCall header{font-size:14px}
+  #ride.radio-live #rideCall canvas{width:30px;height:30px}
+  #ride #roadNote:not(:empty){bottom:calc(max(11px,env(safe-area-inset-bottom)) + 212px);max-width:94%;font-size:14px;padding:5px}
+  #ride #rush,#ride:has(#charge:not([hidden])) #rush{right:10px;left:auto;max-width:40vw}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #ride #meters{max-width:calc(100vw - 284px);left:calc(50% - 73px);padding-inline:4px}
+  #ride #rush,#ride:has(#charge:not([hidden])) #rush{left:auto;right:10px}
+  #ride:has(#charge:not([hidden])) #drift{bottom:calc(100% + 3px)}
+}
+/* 极矮横屏将短消息上移，给摇杆、底栏和右手操作区让位。 */
+@media(orientation:landscape) and (max-height:350px){
+  #ride #roadNote:not(:empty){font-size:13px;max-width:35%;bottom:38%}
+  #ride.radio-live #rideCall{top:58px}
+}
+/* 小屏将键帽排到动作下方，不缩小点击区。横屏底栏夹在摇杆和驾驶键之间。 */
+@media(max-width:380px),(orientation:landscape) and (max-height:540px) and (max-width:680px){
+  #ride #dock{width:min(95vw,350px);display:grid;grid-template-columns:1.2fr repeat(4,1fr)}
+  #ride #dock button{flex-direction:column;gap:1px;min-width:0;padding:3px 0 5px;line-height:1.08}
+}
+@media(orientation:landscape) and (max-height:540px) and (max-width:680px){
+  #ride #dock{width:calc(100vw - 321px)}
+}
+/* 来电按钮即使在极窄屏也保留 1～3 的键位，文案和键帽同在原来的触控区。 */
+@media(max-width:590px) and (orientation:landscape),(max-width:345px){
+  #ride #rideCall i{display:grid;width:1.05em}
+  #ride #rideCall .radio-actions button{font-size:13px;gap:2px}
+}
+/* 短竖屏给六字菜名和倒计时留足一行，避免挤到下方的抢单键。 */
+@media(max-width:360px) and (max-height:720px) and (orientation:portrait){
+  #ride #tracking button,#ride.radio-live #warnings #urgent{padding-inline:2px;letter-spacing:-.55px}
+  #ride #rush.grab strong{display:none}
+}

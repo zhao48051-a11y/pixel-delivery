@@ -1,0 +1,99 @@
+/* 步行窗口直接沿用订单弹窗。离开后节点随场景一起移除，不影响电话和夜晚菜单。 */
+#sheet:has(.walk-field) {
+  --inside-pad:clamp(10px,2.5vw,18px);
+  width:min(97vw,820px,calc(162dvh - 438px));
+  min-width:min(97vw,420px);
+  max-height:96dvh;
+  padding:var(--inside-pad);
+  font-size:clamp(16px,1.46vw,20px);
+}
+#sheet:has(.walk-field) .sheet-head{gap:8px;min-height:36px;top:calc(-1 * var(--inside-pad))}
+#sheet:has(.walk-field) h2{font-size:1.22em;letter-spacing:0}
+.walk-clock {
+  flex:none;background:#152039;color:var(--mint);border:2px solid #5e8aa2;
+  padding:3px 7px;white-space:nowrap;line-height:1.15;font-size:.94em;
+}
+.walk-clock.urgent{background:#872c3f;border-color:#ffa57d;color:#fff5d0}
+.walk-field,.walk-side{display:grid;gap:8px;align-content:center}
+.walk-yard {
+  position:relative;align-self:center;border:3px solid var(--frame);container-type:inline-size;
+  box-shadow:0 2px #647698;background:var(--frame);cursor:crosshair;
+}
+.walk-yard canvas{display:block;width:100%;height:auto;image-rendering:pixelated;outline:none;touch-action:manipulation}
+.walk-tags{position:absolute;inset:0;pointer-events:none}
+
+/* 名牌下方的箭头对准餐袋或人物。高亮代表技能识别，白色外框表示骑手正在靠近。 */
+.walk-tag {
+  position:absolute;transform:translate(-50%,-50%);pointer-events:auto;white-space:nowrap;
+  background:#192440;color:var(--paper);font:400 clamp(13px,3.6cqw,24px)/1 var(--face);
+  padding:.28em .36em .33em;border:2px solid #fff2c5;box-shadow:0 2px 0 var(--frame);
+}
+.walk-tag:after {
+  content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);
+  width:.7em;height:.48em;background:#fff2c5;clip-path:polygon(0 0,100% 0,50% 100%);
+}
+.walk-tag:before{content:'';position:absolute;inset:-6px -4px -12px}
+.walk-tag.lit{background:var(--hi);border-color:var(--frame);color:var(--frame)}
+.walk-tag.lit:after{background:var(--frame)}
+.walk-tag.near,.walk-tag:hover{background:var(--mint);color:var(--frame);outline:2px solid white;outline-offset:2px;border-color:var(--frame)}
+.walk-tag.near:after{background:var(--mint)}
+/* 追狗和错餐需要立即补救，目标牌与提示条共用橙红色，骑手靠近后仍保留警示。 */
+.walk-tag.urgent,.walk-hint.urgent {
+  background:#9e293a;color:#fff9d9;border-color:#ffe16c;box-shadow:0 0 0 2px var(--frame);
+}
+.walk-tag.urgent:after{background:#ffe16c}
+/* 键盘选中的标牌加双层边框，保留识别出的黄牌和归还错餐时的红牌底色。 */
+.walk-tag:focus-visible{z-index:1;outline:3px solid white;outline-offset:2px;box-shadow:0 0 0 6px var(--frame)}
+
+/* 目标始终固定在动线旁，反馈单独占行，玩家不会因走错路丢掉当前提示。 */
+.walk-hint{background:#121e37;color:#fff7ce;padding:7px 10px;line-height:1.36;border-left:4px solid var(--hi)}
+.walk-hint:before{content:'目标';color:var(--hi);margin-right:.55em;white-space:nowrap}
+.walk-notice{color:var(--mint);text-align:center;line-height:1.22}
+.walk-notice.feedback{color:var(--frame);background:#ffe37c;box-shadow:0 0 0 3px #ffe37c}
+.walk-help{color:#c8e0fa;text-align:center;font-size:.85em;line-height:1.15}
+.walk-options,.walk-end{display:flex;gap:5px}
+.walk-options:empty{display:none}
+/* 选项按显示顺序编号，门禁尾号和电梯楼层本身保持原来的数值。 */
+.walk-options button:before,.walk-end button:before{
+  content:attr(aria-keyshortcuts);display:inline-block;background:var(--frame);color:var(--mint);
+  min-width:1.2em;margin-right:.35em;line-height:1.15;
+}
+/* 快速操作和退出也带键位；横屏窄侧栏改为上下排，避免挤断动作名。 */
+.walk-end button[aria-keyshortcuts="Escape"]:before{content:'Esc';padding-inline:.2em}
+@media(max-width:420px),(orientation:landscape) and (max-height:565px){
+  .walk-end button:before{display:block;width:max-content;margin:0 auto 2px;font-size:12px}
+}
+#sheet .walk-side .choice {
+  flex:1;margin:0;padding:6px 4px 8px;min-height:44px;
+  font-size:.96em;line-height:1.2;box-sizing:border-box;
+}
+#sheet .walk-side .choice:active{transform:translateY(2px)}
+#sheet .walk-side .choice:focus-visible{outline-offset:0}
+
+/* 竖屏下四个店内操作分两行。不缩小画面，也能保留清晰的触控选项。 */
+@media(max-width:650px){
+  .walk-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .walk-options button:only-child{grid-column:span 2}
+  .walk-field,.walk-side{gap:7px}
+  #sheet .walk-side .choice{font-size:15px}
+}
+@media(max-width:359px){
+  #sheet:has(.walk-field){--inside-pad:8px}
+  #sheet:has(.walk-field) h2{font-size:17px}
+  .walk-clock{font-size:14px}
+  .walk-hint{padding:5px 7px;font-size:15px}
+  .walk-notice{font-size:15px}
+}
+
+/* 手机横屏把按钮移至画布右侧，角色和取餐点仍在同一屏内。 */
+@media(orientation:landscape) and (max-height:565px){
+  #sheet:has(.walk-field){width:min(98vw,calc(156dvh + 200px));--inside-pad:10px;font-size:15px}
+  #sheet:has(.walk-field) .sheet-head{min-height:28px;margin:0 0 4px}
+  .walk-field{grid-template-columns:minmax(0,1fr) clamp(222px,34vw,310px);align-items:center}
+  .walk-side{gap:5px}
+  .walk-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .walk-options button:only-child{grid-column:span 2}
+  #sheet .walk-side .choice{min-height:38px;font-size:14px;padding:4px 2px 6px}
+  .walk-hint{padding:4px 6px}
+  .walk-help{font-size:12px}
+}

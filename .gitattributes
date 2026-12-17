@@ -4,3 +4,7 @@
 *.ttf binary
 *.mp3 binary
 *.wav binary
+*.jpg binary
+*.woff2 binary
+# 离线成品含内联资源，保留原文件字节，避免换行转换改变下载文件的校验值。
+"/程序员再就业指南-外卖篇.html" -text -diff

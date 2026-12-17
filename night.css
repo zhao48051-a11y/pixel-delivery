@@ -1,0 +1,297 @@
+/* 夜间出租屋使用独立的两栏场景，顶部留给全局的声音和返回键。 */
+#night{
+  --night-edge:#7989b5;
+  --night-muted:#c0cbe9;
+  --night-pad:clamp(13px,1.5vw,26px);
+  --night-unit:clamp(2px,.22vw,4px);
+  height:100vh;height:100dvh;
+  padding:max(70px,calc(3.4dvh + clamp(46px,4.1vw,66px) + 10px),env(safe-area-inset-top)) 5vw max(20px,5dvh,env(safe-area-inset-bottom));
+  color:#fff5df;
+  background:radial-gradient(80% 90% at 20% 95%,#684a78 0,#32395f 50%,#141a37 100%);
+  font:400 clamp(18px,1.52vw,24px)/1.3 var(--face);
+  overflow:auto;
+}
+#night:not([hidden]){display:grid;place-items:center}
+/* 键位指引借用顶栏中央空位，不压缩右侧操作区；触屏和窄屏保留原布局。 */
+#night .n-keys{display:none}
+@media (min-width:900px) and (min-height:600px) and (pointer:fine){
+  #night .n-keys:not([hidden]){
+    position:absolute;top:max(3.4dvh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+    min-height:clamp(46px,4.1vw,66px);display:flex;align-items:center;gap:.35em;
+    font-size:clamp(16px,1.4vw,21px);white-space:nowrap;color:var(--night-muted);pointer-events:none;
+  }
+  #night .n-keys kbd{color:var(--paper);height:1.65em}
+  #night .n-keys kbd + kbd{margin-left:.65em}
+}
+#night .n-grid{
+  width:min(100%,1360px);
+  height:min(100%,590px,48vw);
+  min-height:390px;
+  display:grid;
+  grid-template-columns:minmax(0,1.32fr) minmax(340px,1fr);
+  gap:clamp(22px,3vw,56px);
+  align-items:center;
+}
+#night .n-home{min-width:0;display:grid;gap:.7em;text-shadow:0 2px #10122c}
+#night .n-ticker,#night .n-wallet,#night .n-vitals{
+  display:flex;justify-content:space-between;align-items:center;gap:.3em;
+}
+#night .n-ticker{font-size:1.25em;color:#fff4ce}
+#night time{color:#ffd36a;font-size:.86em}
+#night canvas{
+  width:100%;height:auto;display:block;image-rendering:pixelated;
+  outline:3px solid #171b34;box-shadow:0 8px #19172f;
+}
+#night b{font-weight:400;color:#ffd567}
+#night .n-wallet{padding-top:.18em;font-size:1.05em}
+#night .n-wallet span{font-size:.83em}
+#night .n-vitals{font-size:.79em;color:var(--night-muted);text-align:center;line-height:1.45}
+#night .n-vitals span{flex:1;border-left:2px solid #697197}
+#night .n-vitals span:first-child{border:0}
+#night .n-vitals b{display:block;font-size:1.16em;color:#fff3da}
+
+/* 切换栏目只滚动列表，保持标题、余额与睡觉按钮随时可见。 */
+#night .n-pane{
+  height:100%;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;
+  background:#1d2648;border:var(--night-unit) solid #0c132c;
+  box-shadow:inset 0 0 0 var(--night-unit) var(--night-edge),0 6px #161936;
+  padding:var(--night-pad);
+}
+#night .n-heading{display:flex;align-items:center;gap:.65em;min-height:44px}
+#night .n-heading h2{font:inherit;font-size:1.32em;letter-spacing:.03em;color:var(--gold);text-shadow:0 3px #0e1732}
+#night .n-heading button{min-height:44px;background:#364670;color:#ffeac2;box-shadow:inset 0 -4px #263354;padding:0 .5em;font-size:.87em}
+/* 建议、操作成功和需要重试分三色，保留正文提示，不让玩家只能凭颜色判断结果。 */
+#night .n-info{
+  margin:.38em 0 .6em;padding:.42em .55em;font-size:.94em;line-height:1.32;
+  color:#fff3cf;background:#151d38;border-left:4px solid var(--gold);
+}
+#night .n-info.n-flash{color:#b3ffe1;background:#16474c;border-color:#70e9bd}
+#night .n-info.n-alert{color:#fff1d1;background:#733744;border-color:#ff967a}
+#night .n-list{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;gap:.42em;scrollbar-width:thin;scrollbar-color:#7c96bf #1d2648}
+#night .n-list>:is(button,div){
+  min-height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:.4em;
+  background:#334571;box-shadow:inset 0 2px #526795,inset 0 -4px #142042;
+  padding:.55em .6em .65em;text-align:left;
+}
+#night .n-list>div{display:block}
+#night .n-list button:disabled{color:#c8ceea;background:#273351;box-shadow:inset 0 -2px #151c37}
+#night .n-list button:disabled b{color:var(--night-muted)}
+#night .n-list button:disabled,#night .n-foot button:disabled{cursor:default}
+#night .n-foot button:disabled{--face-color:#3c496a;--shine:#53638c;--low:#232e50;color:#dde5fc;text-shadow:none}
+#night .n-list .n-skill:enabled b{padding:.25em .5em;background:var(--gold);color:var(--ink);box-shadow:0 3px #c57628}
+#night .n-list .n-skill:enabled small{color:#f4f3ff}
+#night .n-list button.n-recommend{background:#285966;box-shadow:inset 0 0 0 2px #70e0c5,inset 0 -5px #16333d}
+#night .n-list .n-got,#night .n-list .n-got:disabled,#night .n-list .n-got:disabled b{color:#96ebc9}
+#night .n-list b{flex:none;font-size:.86em;white-space:pre;text-align:right;line-height:1.3}
+#night .n-list .n-skill b{text-align:center}
+#night .n-list small{display:block;font-size:max(15px,.78em);line-height:1.35;color:var(--night-muted);padding-top:.2em}
+#night .n-list p{padding:.7em 0 1em;line-height:1.65}
+#night .n-foot:not(:empty){padding-top:.65em}
+#night .n-foot button{min-height:clamp(52px,7.7dvh,74px);font-size:1.05em;letter-spacing:.03em}
+#night .n-foot .n-overtime{font-size:.92em;min-height:46px;color:#ffdaae;letter-spacing:0}
+#night .n-list button:focus-visible,#night .n-heading button:focus-visible{outline-offset:-3px}
+#night .n-list button:enabled:hover,#night .n-heading button:hover{background:#455d93}
+#night .n-list button:enabled:active,#night .n-heading button:active{box-shadow:inset 0 4px #131f39}
+
+/* 首页是六个可用入口，其他场景保持单列便于显示详情。 */
+#night.n-main .n-list{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3, minmax(50px,1fr))}
+#night.n-main .n-list button{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:.2em .6em;padding:.4em .65em}
+#night.n-main .n-list svg{width:clamp(32px,3.5vw,52px);height:auto;grid-row:span 2;filter:drop-shadow(0 3px #1a1c37)}
+#night.n-main .n-list b{font-size:.82em;text-align:left}
+#night.n-main .n-list button:hover{filter:brightness(1.16)}
+/* 标题和当日账单共享一行。快捷建议与屋内高亮的物品都能点击，点到后才进入对应面板。 */
+#night.n-main .n-heading{justify-content:space-between;flex-wrap:wrap;gap:.15em .5em}
+#night.n-main .n-heading small{color:#ecf0ff;font-size:.82em}
+#night.n-main .n-info{padding:0;border:0;background:none}
+#night.n-main .n-info button{
+  width:100%;min-height:44px;padding:.35em .65em;display:flex;align-items:center;justify-content:space-between;
+  text-align:left;color:#102735;background:#84ebcc;box-shadow:inset 0 2px #bcffdf,inset 0 -4px #39958c;
+}
+#night.n-main .n-info button::after{content:'›';font-size:1.4em;line-height:1}
+#night.n-main .n-info button:hover{background:#b0ffdf}
+#night.n-main .n-info button:focus-visible{outline-offset:-3px}
+
+/* 手机竖屏压缩房间高度，保留底部主要操作和购物反馈；矮横屏允许整个场景上下滑动。 */
+@media(max-width:780px), (max-aspect-ratio:1/1){
+  #night{font-size:clamp(16px,2.2dvh,22px);padding:max(67px,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom))}
+  #night .n-grid{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr);width:min(100%,620px);height:100%;gap:1.5dvh;min-height:500px}
+  #night .n-home{gap:.4em}
+  #night .n-ticker{font-size:1.05em}
+  #night .n-wallet{font-size:1.02em;padding-top:.3em}
+  #night canvas{width:min(100%,46dvh);margin:auto}
+  #night .n-vitals{font-size:.85em}
+  #night .n-pane{padding:12px}
+  #night .n-heading{min-height:28px}
+  #night .n-heading h2{font-size:1.2em}
+  #night .n-info{padding:.35em .5em}
+  #night .n-foot button{font-size:1em;min-height:47px}
+}
+@media(max-width:920px){
+  #night.n-main .n-list button{padding:.2em .45em;gap:.07em .4em}
+}
+@media(max-height:795px){
+  #night .n-heading h2{font-size:1.13em}
+}
+@media(max-height:720px), (max-width:360px){
+  #night.n-main .n-list button{padding:.15em .35em;gap:0 .45em}
+  #night.n-main .n-list svg{width:25px}
+  #night.n-main .n-list b{font-size:.8em}
+  #night .n-info{margin:.26em 0 .35em}
+}
+@media(max-height:720px) and (max-width:780px){
+  #night .n-grid{gap:10px}
+  #night canvas{width:min(100%,34dvh)}
+  #night .n-info{padding:.25em .45em}
+  #night .n-vitals{font-size:.78em;line-height:1.18}
+  #night .n-foot:not(:empty){padding-top:.45em}
+}
+@media(max-height:640px) and (min-width:781px){
+  #night .n-grid{width:min(100%,1030px);min-height:365px}
+  #night .n-home{gap:8px}
+  #night .n-info{padding:.25em .45em}
+}
+/* 手机横放时收紧内边距，给三行操作和最下方的睡觉键留出空间。 */
+@media(min-width:560px) and (max-height:595px) and (orientation:landscape){
+  #night{font-size:16px;padding:61px 3vw max(8px,env(safe-area-inset-bottom))}
+  #night .n-grid{width:min(100%,850px);height:100%;grid-template-columns:1fr 1fr;grid-template-rows:100%;gap:2vw;min-height:246px}
+  #night .n-home{gap:5px}
+  #night canvas{width:min(100%,calc((100dvh - 180px) * 1.77));margin:auto}
+  #night .n-ticker,#night .n-wallet{font-size:1em}
+  #night .n-vitals{font-size:.8em;line-height:1.18}
+  #night .n-pane{padding:9px}
+  #night .n-heading{min-height:22px}
+  #night .n-info{padding:.18em .4em}
+  #night.n-main .n-list{grid-template-rows:repeat(3,minmax(44px,1fr));gap:3px}
+  #night.n-main .n-list button{min-height:44px;padding:.2em .35em}
+  #night .n-foot:not(:empty){padding-top:4px}
+  #night .n-foot button{min-height:44px;font-size:1em}
+}
+
+/* 热点与房间共用一个等比坐标系，文字标签下面也可以点到对应的物品。 */
+#night .n-scene{position:relative;container-type:inline-size;width:100%;margin:auto}
+#night .n-places{position:absolute;inset:0}
+#night .n-places button{
+  position:absolute;transform:translateX(-50%);z-index:1;
+  display:flex;justify-content:center;align-items:start;min-width:44px;min-height:44px;width:18%;height:34%;
+  font:400 clamp(14px,4cqw,20px)/1.15 var(--face);color:#212544;
+}
+#night .n-places span{position:relative;white-space:nowrap;padding:.16em .28em .2em;
+  border:2px solid #111729;background:#fff2c6;box-shadow:inset 0 2px #fffbe7,inset 0 -3px #e7b579,0 2px #1117298c;text-shadow:none}
+#night .n-places span::after{content:"";position:absolute;left:50%;top:calc(100% + 1px);transform:translateX(-50%);
+  width:.74em;height:.48em;clip-path:polygon(0 0,100% 0,100% 40%,75% 40%,75% 75%,60% 75%,60% 100%,40% 100%,40% 75%,25% 75%,25% 40%,0 40%);background:var(--gold)}
+#night .n-places .n-done span{color:#92eac3;border-color:#458e8d;background:#1e284c;box-shadow:none}
+#night .n-places .n-next span{background:#84ebcc;box-shadow:inset 0 2px #bcffdf,inset 0 -3px #39958c}
+#night .n-places .n-next span::after{background:#84ebcc}
+#night .n-places button:is(:hover,:focus-visible,[aria-pressed=true]) span{
+  color:#24243e;background:var(--gold);box-shadow:inset 0 2px #fff3ac,0 2px #1117298c}
+#night .n-places button:focus-visible{outline-offset:-2px}
+#night .n-pot{position:absolute;top:73%;left:82%;width:12%;pointer-events:none;filter:drop-shadow(0 2px #111729aa)}
+
+/* 两道小游戏都用常规按钮，可通过触屏或键盘完整操作。 */
+#night .n-food,#night .n-flames{display:grid;grid-template-columns:1fr 1fr;gap:.42em}
+#night .n-food button,#night .n-flames button{
+  padding:.5em .25em;min-height:46px;color:var(--paper);background:#374874;
+  box-shadow:inset 0 2px #6c7fab,inset 0 -4px #151f45;
+}
+#night .n-food button[aria-pressed=true]{background:#2a6261;box-shadow:inset 0 0 0 3px #95f1bb;color:#ffde80}
+#night .n-food button[aria-pressed=true] small{color:#fff1cf}
+#night .n-flames{grid-template-columns:repeat(3,1fr)}
+#night .n-heat{padding:1em 0;text-align:center}
+#night .n-heat strong{font-weight:400;color:var(--gold)}
+#night .n-heat span{display:flex;gap:3px;margin:1em 0 .5em;padding:4px;background:#111739}
+#night .n-heat i{flex:1;height:1.45em;background:#405080}
+#night .n-heat .n-filled{background:#60dfc4;box-shadow:inset 0 -4px #31a7a2}
+#night .n-heat .n-ideal{outline:3px solid #ffe274;outline-offset:-3px;background:#78634c}
+#night .n-heat .n-ideal.n-filled{background:#ffd65a}
+#night .n-wires{
+  --wire-size:clamp(45px,min(9dvh,17vw),86px);
+  display:grid;grid-template-columns:repeat(3,var(--wire-size));position:relative;margin:auto;
+}
+#night .n-wires::before,#night .n-wires::after{
+  position:absolute;display:grid;place-items:center;transform:translateY(-50%);
+  width:1.8em;height:1.8em;background:#18213d;border:2px solid currentColor;
+}
+#night .n-wires::before{content:"电";right:100%;top:calc((.5 + var(--inlet))*var(--wire-size));color:#70efc7}
+#night .n-wires::after{content:"灯";left:100%;top:calc((.5 + var(--outlet))*var(--wire-size));color:#f8ba65}
+#night .n-wires.n-live::after{background:#ffdf74;color:#10173a;box-shadow:0 0 20px #f7b64d96}
+#night .n-wires button{position:relative;aspect-ratio:1;background:#2c3961;color:#899cbe;
+  box-shadow:inset 0 0 0 2px #151e3c,inset 0 5px #425985}
+#night .n-wires .n-on{color:#70efc7}
+#night .n-wires i{background:currentColor;position:absolute;left:41%;width:18%;top:0;height:50%;transform-origin:center bottom}
+#night .n-wires button::after{content:"";position:absolute;inset:36%;background:#e5e7c0;border:3px solid currentColor}
+#night .n-wires button:focus-visible{z-index:1}
+#night .n-wires button:enabled:active{transform:scale(.93)}
+@media(max-width:780px), (max-aspect-ratio:1/1){
+  #night .n-scene{width:min(100%,46dvh)}
+  #night.n-game .n-scene{width:min(100%,max(250px,37dvh))}
+  #night .n-wires{--wire-size:clamp(45px,7.8dvh,75px)}
+}
+@media(max-height:720px) and (max-width:780px){
+  #night .n-scene,#night.n-game .n-scene{width:min(100%,max(243px,34dvh))}
+  #night .n-food button,#night .n-flames button{padding:.26em .15em}
+  #night .n-heat{padding:.24em 0}
+  #night .n-heat span{margin:.4em 0}
+}
+@media(min-width:560px) and (max-height:595px) and (orientation:landscape){
+  #night .n-scene,#night.n-game .n-scene{width:min(100%,max(238px,calc((100dvh - 180px) * 1.77)))}
+  #night .n-wires{--wire-size:clamp(44px,15dvh,68px)}
+}
+#night .n-scene canvas{width:100%}
+
+/* 锅和面碗只占用控制区剩下的高度，窄屏先保证添火键的尺寸。 */
+#night .n-art{position:relative;flex:1 1 auto;min-height:76px}
+#night .n-art canvas{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  image-rendering:pixelated;box-shadow:none;outline:none;
+}
+#night .n-art ~ p{padding:.25em 0 .55em;text-align:center;color:var(--gold)}
+#night .n-art ~ div{min-height:0;text-align:center;color:#a6f5d6}
+/* 故障用红底警示；即使同一晚已经发布，也可以进入回放。 */
+#night .n-places .n-alarm span,#night .n-list button.n-fault{background:#853f49;color:#fff3c8}
+#night .n-places .n-alarm span{border-color:#ffd477;box-shadow:0 2px #1117298c}
+#night .n-list .n-fault small{color:#ffe1d2}
+/* 故障回放：指示灯随用例推进。路线中间用道路、水面、围栏区分可通行路段。 */
+#night .n-list .n-log{display:flex;align-items:center;gap:.5em;color:#aef6dd;background:#141c39;line-height:1.4}
+#night .n-log span{display:flex;gap:4px;flex:none}
+#night .n-log i{width:.64em;height:.64em;background:#4f658e}
+#night .n-log .pass{background:#6be2bc}
+#night .n-log .active{background:#ffcd59;outline:2px solid #f1995d;outline-offset:-2px}
+#night .n-lane i{flex:1;max-width:48%;height:1.1em;border-block:3px solid #8bbd76;background:repeating-linear-gradient(90deg,#f5d684 0 8px,#303657 8px 14px) center / 100% 2px no-repeat,#303657}
+#night .n-lane.sea i{border-color:#478ad4;background:repeating-linear-gradient(135deg,#75e5ef 0 4px,#3496cc 4px 12px)}
+#night .n-lane.closed i{border-color:#171f37;background:repeating-linear-gradient(130deg,#ef8a46 0 8px,#fff3ce 8px 14px)}
+/* 窄竖屏给六个入口各保留一行，不让长提示把最后两项挤到睡觉按钮下面。 */
+@media(max-height:670px) and (orientation:portrait){
+  #night.n-main .n-home{gap:.25em}
+  #night.n-main .n-grid{gap:5px}
+  #night.n-main .n-scene{width:min(100%,max(238px,38dvh))}
+  #night.n-main .n-heading{min-height:21px}
+  #night.n-main .n-heading h2{line-height:1.12}
+  #night.n-main .n-pane{padding:9px}
+  #night.n-main .n-info{line-height:1.22}
+  #night.n-main .n-list{grid-template-rows:repeat(3,minmax(44px,1fr));gap:3px}
+  #night.n-main .n-list button{min-height:44px}
+}
+/* 极矮屏先保留账单、入口状态和睡觉键。压缩留白，避免第三行入口被截到滚动区域之外。 */
+@media(max-height:605px) and (orientation:portrait), (max-height:365px) and (orientation:landscape){
+  #night.n-main .n-heading h2{display:none}
+  #night.n-main .n-heading{min-height:16px;justify-content:center}
+  #night.n-main .n-pane{padding:6px}
+  #night.n-main .n-info{margin:2px 0}
+  #night.n-main .n-info button{min-height:38px;padding-block:4px}
+  #night.n-main .n-foot:not(:empty){padding-top:2px}
+  #night.n-main .n-foot button{min-height:43px}
+  #night.n-main .n-list{grid-template-rows:repeat(3,minmax(41px,1fr));gap:2px}
+  #night.n-main .n-list button{min-height:41px;padding-block:1px}
+}
+@media(max-width:650px) and (orientation:landscape){
+  #night.n-main .n-heading h2{display:none}
+  #night.n-main .n-list button{gap:0 .3em;padding-inline:4px}
+  #night.n-main .n-list svg{width:19px}
+}
+@media(max-height:675px){
+  #night .n-art{min-height:46px}
+  #night .n-art + .n-heat{padding:0}
+  #night .n-art + .n-heat span{margin:.28em 0 0}
+  #night .n-art + .n-heat i{height:.85em}
+  #night .n-art ~ p{padding:0}
+}

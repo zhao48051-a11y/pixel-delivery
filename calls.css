@@ -1,0 +1,64 @@
+/* 即时来电直接叠在街道上。不抢焦点，主色与订单板区分，卡片上的三键始终可点。 */
+#rideCall{
+  --radio:#91ffce;
+  position:absolute;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 110px);
+  width:clamp(296px,28vw,393px);padding:10px 10px 12px;z-index:3;
+  color:var(--paper);background:#15213f;border:3px solid var(--frame);
+  box-shadow:inset 0 0 0 2px #496893,0 5px #11162e80;
+  font:400 clamp(17px,1.3vw,23px)/1.25 var(--face);text-align:left;
+}
+#rideCall[hidden]{display:none}
+#rideCall header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#rideCall canvas{width:44px;height:44px;image-rendering:pixelated;flex:none;border:2px solid #809bc6}
+#rideCall b{display:block;color:var(--radio);font:inherit;margin-bottom:2px;padding-right:2.8em}
+#rideCall header span{position:absolute;top:10px;right:11px;color:var(--radio)}
+#rideCall.urgent{--radio:#ffab7b}
+#rideCall .radio-bar{position:absolute;inset:auto 0 0;height:4px;transform-origin:left;background:var(--radio)}
+#rideCall .radio-actions{display:grid;grid-template-columns:1.16fr 1.06fr 1fr;gap:3px}
+#ride #rideCall button{
+  display:flex;justify-content:center;align-items:center;gap:4px;
+  min-height:46px;min-width:0;padding:4px 1px 7px;
+  font:inherit;font-size:.92em;border:2px solid var(--frame);background:#395280;white-space:nowrap;
+}
+#ride #rideCall button:first-child{color:#16192f;background:var(--hi);box-shadow:inset 0 3px #fff7ad,inset 0 -4px #e28c36}
+#rideCall i{display:grid;place-items:center;background:#18233e;color:#fff2b8;font:inherit;font-size:.9em;width:1.22em;height:1.22em}
+#ride #rideCall button:focus-visible{outline:2px solid white;outline-offset:0}
+/* 来电不暂停游戏。只有主动按 Tab 才切换控制权，触屏直接点回复。 */
+@media(pointer:fine) and (min-width:800px) and (min-height:600px){
+  #rideCall::after{content:'Tab 选择回复';display:block;color:#bed2f6;margin-top:6px;font-size:15px;text-align:center}
+  #rideCall:focus-within::after{content:'WASD 选择 · 回车确认 · Esc 返回';color:#91ffce}
+}
+
+/* 竖屏保留追踪中的订单；卡片与摇杆、骑手、底部操作键分区。矮屏只临时收起左上角任务板。 */
+@media(max-width:760px){
+  #rideCall{
+    left:50%;right:auto;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 150px);
+    width:min(96vw,390px);font-size:clamp(15px,4.3vw,17px);padding:7px 7px 9px;
+  }
+  #ride.radio-live #tracking button:not(.tracked){display:none}
+  #rideCall header{margin-bottom:4px;gap:6px}
+  #rideCall header span{top:7px;right:8px}
+  #rideCall canvas{width:38px;height:38px}
+  #ride #rideCall button{min-height:44px;gap:3px}
+}
+@media(max-width:760px) and (max-height:690px){
+  #rideCall{top:calc(max(12px,env(safe-area-inset-top)) + 94px)}
+  #ride.radio-live :is(#tracking,#errand){visibility:hidden}
+}
+/* 横放手机把卡片靠在右侧，留出中央道路和下方驾驶区。 */
+@media(orientation:landscape) and (max-height:540px){
+  #rideCall{
+    left:auto;right:max(8px,env(safe-area-inset-right));transform:none;
+    top:max(62px,calc(env(safe-area-inset-top) + 49px));font-size:15px;
+    width:min(44vw,295px);padding:6px 6px 9px;
+  }
+  #rideCall canvas{width:32px;height:32px}
+  #rideCall header{gap:6px;margin-bottom:4px}
+  #rideCall header span{top:6px;right:8px}
+  #ride #rideCall button{min-height:42px;gap:2px}
+  #ride.radio-live #errand{visibility:hidden}
+  #ride.radio-live #tracking{visibility:visible}
+}
+@media(max-width:590px) and (orientation:landscape), (max-width:345px){
+  #rideCall i{display:none}
+}

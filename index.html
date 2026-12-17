@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-buttons="block" data-radius="sharp" data-motion>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>程序员再就业指南：外卖篇 · 像素湾</title>
+  <meta name="description" content="昨天被公司优化，今天开始优化送餐路线。在像素湾，跟一位工作了八年的程序员一起拆开他的离职通知。">
+  <meta name="site-kind" content="gaming">
+  <meta name="page-type" content="software">
+  <meta name="theme-color" content="#1d2547">
+  <meta property="og:title" content="程序员再就业指南：外卖篇">
+  <meta property="og:description" content="昨天被公司优化，今天开始优化送餐路线。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="assets/helmet.png">
+  <link rel="stylesheet" href="assets/system.css">
+  <link rel="stylesheet" href="assets/motion/motion.css">
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="play.css">
+  <link rel="stylesheet" href="lights.css">
+  <link rel="stylesheet" href="night.css">
+  <!-- 街道叠层、通讯和步行场景共用同一套像素字与触控按钮。 -->
+  <link rel="stylesheet" href="neighbors.css">
+  <link rel="stylesheet" href="calls.css">
+  <link rel="stylesheet" href="inside.css">
+  <link rel="stylesheet" href="menu-keys.css">
+  <script>
+    // 双击打开时直接使用游戏自己的脚本；网站版本额外加载基础页面动效。
+    if (location.protocol !== 'file:') {
+      document.documentElement.classList.add('m-enter');
+      setTimeout(() => document.documentElement.classList.add('m-enter-done'), 700);
+      import('./assets/system.js');
+      import('./assets/motion/motion.js');
+    }
+  </script>
+  <script defer src="sound.js"></script>
+  <!-- 在各场景注册按键之前，先让当前弹窗处理选择和翻页。 -->
+  <script defer src="menu-keys.js"></script>
+  <script defer src="world.js"></script>
+  <script defer src="route.js"></script>
+  <script defer src="ride.js"></script>
+  <script defer src="city.js"></script>
+  <script defer src="night.js"></script>
+  <script defer src="orders.js"></script>
+  <script defer src="errands.js"></script>
+  <script defer src="neighbors.js"></script>
+  <script defer src="calls.js"></script>
+  <script defer src="shops.js"></script>
+  <script defer src="doors.js"></script>
+  <script defer src="inside.js"></script>
+  <script defer src="play.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <!-- 各场景共用声音、设置与全屏键。离开工位时只返回标题，保留进度。 -->
+  <header class="nav">
+   <div class="wrap nav__bar hud">
+    <a class="skip-link" href="#stage">跳到游戏菜单</a>
+    <a id="bay" href="https://120.26.210.68/pixelwan/" aria-label="返回像素湾大厅" title="返回像素湾大厅"><img src="assets/boat.png" alt="" width="36" height="34">PixelWan</a>
+    <button id="home" class="tool" aria-label="返回标题" title="返回标题（Esc）" hidden><i class="icon back"></i></button>
+    <div class="tools">
+      <button class="tool" id="sound" aria-label="静音" title="静音"><i class="icon speaker"></i></button>
+      <button class="tool" id="pause" data-pause aria-label="暂停动画" title="暂停动画"><i class="icon pause"></i></button>
+      <button class="tool" id="options" aria-label="游戏设置" title="游戏设置" aria-haspopup="dialog"><i class="icon gear"></i></button>
+      <button class="tool" id="full" aria-label="全屏" title="全屏"><i class="icon expand"></i></button>
+    </div>
+   </div>
+  </header>
+  <main id="stage" tabindex="-1">
+    <section class="hero hero--photo" data-enter data-box="none" aria-labelledby="game-name" id="title">
+      <!-- 海湾、骑手和片名分别定位，竖屏保留完整的头盔和两个车轮。 -->
+      <picture class="layer" aria-hidden="true">
+        <source media="(max-aspect-ratio:11/10)" srcset="assets/portrait.png">
+        <img src="assets/sky.png" alt="" width="560" height="320">
+      </picture>
+      <div class="wrap">
+       <div class="hero-text">
+        <div class="birds" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="water" aria-hidden="true"></div>
+        <div class="rider" role="img" aria-label="像素湾夕阳下，一位戴眼镜的外卖骑手停在桥边，配送箱印着代码符号。"><i class="lamp"></i></div>
+        <div class="brand">
+          <h1 id="game-name"><img src="assets/logo.png" width="675" height="300" alt="程序员再就业指南：外卖篇"></h1>
+          <p class="motto">昨天被公司优化，今天开始优化送餐路线。</p>
+        </div>
+        <div class="menu" role="group" aria-label="游戏菜单">
+          <button class="key gold" id="play"><i class="icon triangle"></i><span>开始游戏</span></button>
+          <button class="key" id="new" hidden aria-haspopup="dialog"><i class="icon reset"></i>重新开始</button>
+          <button class="key" id="how" aria-haspopup="dialog"><i class="icon book"></i>游戏介绍</button>
+        </div>
+        <div class="edge">
+          <div class="hint"><kbd>WASD</kbd>选择<kbd>Enter</kbd>确认</div>
+          <span>外卖篇 · v0.11</span>
+        </div>
+       </div>
+      </div>
+    </section>
+
+    <!-- 序章：HR 消息等工位亮相后才出现，键盘玩家可直接回车推进。 -->
+    <div id="desk" hidden>
+      <div class="work" role="img" aria-label="程序员在夕阳下的工位上写代码"></div>
+      <div id="message" hidden>
+        <div class="bubble"><strong>HR</strong><p>方便来一下会议室吗？</p></div>
+        <button class="key gold" id="meet">去会议室<i class="icon triangle"></i></button>
+      </div>
+    </div>
+    <div id="notice" hidden>
+      <article class="letter">
+        <p class="caption">人事部 · 离职通知</p>
+        <h2>已毕业</h2>
+        <dl>
+          <div><dt>工作年限</dt><dd>8 年</dd></div>
+          <div><dt>手头现金</dt><dd id="startingCash"></dd></div>
+          <div><dt>房租尾款</dt><dd id="housingDue"></dd></div>
+          <div><dt>距离交租</dt><dd>7 天</dd></div>
+          <div><dt>精神状态</dt><dd>良好（装的）</dd></div>
+        </dl>
+        <p id="rentLine"></p>
+        <button class="key gold" id="finish">收好通知，离开公司</button>
+      </article>
+    </div>
+    <!-- 离职后的最后一段步行。竖屏镜头会跟着纸箱移动，停在车行。 -->
+    <div id="street" hidden>
+      <div class="avenue"><div class="walker"></div></div>
+      <div class="lease">
+        <p id="quip">「代码交接了，房租可没人接。」</p>
+        <button id="rent" class="key gold" hidden></button>
+        <button id="skipWalk">走到车行　›</button>
+      </div>
+    </div>
+    <!-- 街区与角色按原生像素绘制，操作和订单文本用可触控的真实按钮。 -->
+    <div id="ride" hidden>
+      <canvas id="city" aria-label="像素湾街道，WASD、方向键或虚拟摇杆骑行" aria-keyshortcuts="W A S D ArrowUp ArrowLeft ArrowDown ArrowRight"></canvas>
+      <button id="meters" aria-label="查看骑手状态"></button>
+      <!-- 目标、危险状态与短消息分开，后到的提示不能覆盖关键操作。 -->
+      <div id="mission">
+        <button id="nextAction"><strong></strong><small></small></button>
+        <div id="warnings">
+          <button id="urgent" hidden></button>
+          <button id="powerAlert" aria-keyshortcuts="C" hidden></button>
+          <span id="sway" hidden>奶茶晃动<i></i></span>
+        </div>
+      </div>
+      <button id="rush" aria-keyshortcuts="R" hidden><strong></strong><small></small></button>
+      <div id="tracking"></div>
+      <!-- 按键提示独立于按钮文案，地点和目标变化时仍能看到对应的快捷键。 -->
+      <button id="errand" data-key="J" aria-keyshortcuts="J" hidden></button>
+      <div id="compass" hidden></div>
+      <div id="roadNote" role="status"></div>
+      <button id="launch" aria-keyshortcuts="Space" hidden></button>
+      <div id="stick" aria-label="拖动摇杆骑行"><i></i><span aria-hidden="true">WASD</span></div>
+      <div id="drive">
+        <button id="drift" data-key="空格" aria-keyshortcuts="Space">漂移</button>
+        <button id="charge" data-key="C" aria-keyshortcuts="C" hidden>找换电</button>
+        <button id="sprint" data-key="Shift" aria-keyshortcuts="Shift">加速</button>
+        <button id="guide" data-key="F" aria-keyshortcuts="F">按住前往</button>
+        <button id="act" data-key="E" aria-keyshortcuts="E">交互</button>
+      </div>
+      <div id="dock">
+        <button id="phone" data-key="P" aria-keyshortcuts="P">接单</button>
+        <button id="atlas" data-key="M" aria-keyshortcuts="M">地图</button>
+        <button id="neighbor" data-key="N" aria-keyshortcuts="N">街坊</button>
+        <button id="profile" data-key="B" aria-keyshortcuts="B">背包</button>
+        <button id="endDay" data-key="H" aria-keyshortcuts="H">收工</button>
+      </div>
+    </div>
+    <div id="night" hidden></div>
+  </main>
+  <div hidden>
+    <img id="island" src="assets/island.png" alt="">
+    <img id="traffic" src="assets/traffic.png" alt="">
+    <img id="roomSrc" src="assets/room.png" alt="">
+  </div>
+  <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+  <div id="award" role="status" hidden></div>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">游戏设置</h2>
+    <button data-setting="music" role="switch">背景音乐<span></span></button>
+    <button data-setting="fx" role="switch">游戏音效<span></span></button>
+    <button data-setting="motion" role="switch">场景动画<span></span></button>
+    <p>进度和设置只保存在当前浏览器。</p>
+    <button class="key gold" data-close>完成</button>
+  </dialog>
+  <dialog id="intro" aria-labelledby="intro-title">
+    <h2 id="intro-title">游戏介绍</h2>
+    <p>写了八年代码，一条 HR 消息，让你成了像素湾的外卖骑手。</p>
+    <p>离交租还剩 7 天。白天沿黄线骑车送餐，晚上写智能导航找近道。你能靠这门老手艺撑过第一个月吗？</p>
+    <p class="note">WASD、方向键或摇杆骑车。按住 Shift 加速，转弯按空格漂移。按住 F 跟路标走，E 进店或下车送餐。</p>
+    <p class="note">弹窗用 WASD 选择，回车确认。Q / E 切换接单页签或夜间场景。进店后用方向键走路，Q 快速取送，E 互动。</p>
+    <p class="note">P 接单，M 地图，N 找街坊，J 接委托，C 换电，B 背包，H 收工。数字 1～3 回复来电，午高峰按 R 抢急单。</p>
+    <button class="key gold" id="tryRush">试跑午高峰 · 不写存档</button>
+    <button class="key gold" data-close>返回标题</button>
+  </dialog>
+  <dialog id="restart" aria-labelledby="restart-title">
+    <h2 id="restart-title">重新开始？</h2>
+    <p>从工位重新开始会替换当前进度。游戏设置会保留。</p>
+    <button class="key gold" data-close autofocus>保留进度</button>
+    <button class="key" id="replace">确认重开</button>
+  </dialog>
+  <div id="warning" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,197 @@
+/* 标题和正文用同一套像素字，所有图按像素边界放大。 */
+@font-face{font-family:Delivery;src:url("fonts/delivery.woff2") format("woff2");font-display:swap}
+:root{
+  --p-bg:#1d2547; --p-surface:#303d62; --p-ink:#fff6d9;
+  --p-accent:#ffbe32; --p-action:#ffbe32; --p-action-ink:#1d2547;
+  --ink:#15162e; --paper:#fff8da; --gold:#ffd550;
+  --unit:clamp(2px,min(.26vw,.42dvh),5px);
+  --margin:clamp(22px,7.5vw,140px);
+  --face:Delivery,"Microsoft YaHei",sans-serif;
+  --shadow:1px 2px 0 var(--ink), -1px 2px 0 var(--ink), 2px -1px 0 var(--ink), -2px -1px 0 var(--ink), 0 3px 0 var(--ink);
+}
+body{font:400 20px/1.45 var(--face);color:var(--paper);background:var(--p-bg);user-select:none}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;border:none;padding:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:6px}
+img,.bay-view,.work,.work:after,.icon,.rider:after{image-rendering:pixelated}
+#title,#desk,#notice{height:100vh;height:100dvh;min-height:330px;padding:0;position:relative;overflow:hidden;isolation:isolate}
+#title .wrap{display:block;margin:auto;padding:0;width:calc(100% - 2*var(--margin));height:100%;max-width:none}
+#stage:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.nav{height:0;background:none;border:0;color:inherit}
+.nav .hud{margin:0;padding:0;width:auto;max-width:none;gap:0;height:auto}
+.nav .skip-link{left:0}
+.hud,.edge{position:absolute;z-index:5;left:max(var(--margin),env(safe-area-inset-left));right:max(var(--margin),env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.hud{top:max(3.4dvh,env(safe-area-inset-top))}
+.hud>*{pointer-events:auto}
+#bay{display:flex;align-items:center;gap:10px;color:white;font-size:clamp(22px,2vw,35px);text-shadow:var(--shadow);min-height:44px}
+#bay img{width:1.55em}
+#bay:hover{color:var(--gold)}
+.tools{display:flex;gap:clamp(10px,1vw,18px)}
+/* 方形控制键和菜单都用阶梯切角，按下时下沉一个像素单位。 */
+.tool,.key{
+  --b:var(--unit);--face-color:#303b61;--shine:#647095;--low:#1c2242;--deep:calc(2 * var(--b));
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;
+  background:var(--ink);color:var(--paper);padding:0 0 var(--deep);
+  clip-path:polygon(0 calc(2*var(--b)),var(--b) calc(2*var(--b)),var(--b) var(--b),calc(2*var(--b)) var(--b),calc(2*var(--b)) 0,
+    calc(100% - 2*var(--b)) 0,calc(100% - 2*var(--b)) var(--b),calc(100% - var(--b)) var(--b),calc(100% - var(--b)) calc(2*var(--b)),100% calc(2*var(--b)),
+    100% calc(100% - 2*var(--b)),calc(100% - var(--b)) calc(100% - 2*var(--b)),calc(100% - var(--b)) calc(100% - var(--b)),
+    calc(100% - 2*var(--b)) calc(100% - var(--b)),calc(100% - 2*var(--b)) 100%,calc(2*var(--b)) 100%,calc(2*var(--b)) calc(100% - var(--b)),
+    var(--b) calc(100% - var(--b)),var(--b) calc(100% - 2*var(--b)),0 calc(100% - 2*var(--b)));
+}
+.tool:before,.key:before{content:"";position:absolute;inset:var(--b);clip-path:inherit;background:var(--face-color);box-shadow:inset 0 var(--b) var(--shine),inset 0 calc(-1 * var(--deep)) var(--low);z-index:-1}
+.tool{--b:clamp(2px,.2vw,4px);width:clamp(46px,4.1vw,66px);aspect-ratio:1}
+.key{width:100%;min-height:clamp(56px,8.1dvh,100px);font-size:clamp(23px,min(2.24vw,3.8dvh),44px);gap:.5em;letter-spacing:.06em;text-shadow:0 2px var(--ink)}
+.gold{--face-color:var(--gold);--low:#e7831d;--shine:#fff6a0;color:var(--ink);text-shadow:0 2px #ffea93}
+:is(.tool,.key):focus-visible{background:#fff;border:0;outline:0}
+:is(.tool,.key):focus-visible:before{outline:var(--b) solid var(--ink);outline-offset:calc(-1 * var(--b))}
+@media(hover:hover){
+  :is(.key,.tool):hover{filter:brightness(1.18);transform:translateY(-2px)}
+}
+:is(.key,.tool):active{transform:translateY(var(--b));--deep:var(--b)}
+.icon{display:block;width:.85em;aspect-ratio:1;flex:none;background:currentColor;mask:url("assets/icons.png") var(--pos,0%) center/900% 100% no-repeat}
+.tool .icon{width:46%}
+.pause{mask:none;background:linear-gradient(to right,currentColor 0 33%,transparent 33% 67%,currentColor 67%)}
+.still .pause{mask:url("assets/icons.png") 0 center/900% 100% no-repeat;background:currentColor}
+.book{--pos:12.5%}.reset{--pos:25%}.back{--pos:37.5%}.speaker{--pos:50%}
+.muted .speaker{--pos:62.5%}.gear{--pos:75%}.expand{--pos:87.5%}:fullscreen .expand{--pos:100%}
+
+/* 宽屏按天空的原始比例取景。超宽屏沿道路裁去顶部多余部分。 */
+#title .layer img{object-position:58% 35%}
+.rider{position:absolute;width:min(36vw,66dvh);aspect-ratio:176/155;right:max(0px,calc(6.5vw - var(--margin)));bottom:14%}
+.rider:before{content:"";position:absolute;z-index:-1;width:106%;height:6%;left:-5%;bottom:-1%;background:#100f28bf;clip-path:polygon(0 34%,10% 34%,10% 16%,20% 16%,20% 0,78% 0,78% 16%,88% 16%,88% 34%,100% 34%,100% 68%,90% 68%,90% 84%,76% 84%,76% 100%,20% 100%,20% 84%,8% 84%,8% 68%,0 68%)}
+.rider:after{content:"";position:absolute;inset:0;background:url("assets/riding.png") left/200% 100%;animation:wind .68s steps(1,end) infinite}
+@keyframes wind{50%{background-position:right}}
+.lamp{position:absolute;z-index:1;top:51.5%;left:9%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(#fffdeb 4%,#ffda61a6 14%,#ffab342b 43%,transparent 70%);animation:pulse 2s steps(7) infinite alternate}
+.water{position:absolute;left:calc(57vw - var(--margin));top:60%;width:2.7vw;height:.6%;background:#fff0ae;box-shadow:1.8vw .45vw #fffdac,-.6vw 1.2vw #fff1a8,-1.3vw 2.1vw #ffedbf;animation:pulse 1.1s steps(3) infinite alternate}
+.birds{position:absolute;top:21%;left:calc(54vw - var(--margin));width:9vw;height:7%;animation:drift 14s ease-in-out infinite alternate}
+.birds i{position:absolute;width:16%;height:22%;background:#483255;clip-path:polygon(0 0,30% 0,30% 25%,45% 25%,45% 50%,58% 50%,58% 25%,70% 25%,70% 0,100% 0,100% 25%,76% 25%,76% 55%,60% 55%,60% 90%,41% 90%,41% 55%,25% 55%,25% 25%,0 25%);animation:flap 1.3s steps(3) infinite alternate}
+.birds i:nth-child(2){left:31%;top:44%;width:22%;height:32%;animation-delay:-.85s}
+.birds i:last-child{left:76%;top:19%;animation-delay:-.5s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes pulse{to{opacity:.34}}
+@keyframes drift{to{transform:translate(68%,-29%)}}
+@keyframes flap{to{transform:scaleY(.45)}}
+
+/* 标题和菜单沿同一中线排列，为夕阳和骑手留出右侧。 */
+#title{--axis:calc(var(--mark)/2);--mark:min(calc(50vw - var(--margin) - var(--gutter)/2),73dvh)}
+#title .hero-text{position:relative;height:100%;width:100%}
+#title .brand,.menu{position:absolute;left:var(--axis);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+#title .brand{top:16%;width:var(--mark);gap:2.2dvh}
+#game-name,#game-name img{width:100%;line-height:1}
+.motto{font-size:calc(var(--mark) / 24.5);text-align:center;text-shadow:0 2px var(--ink);white-space:nowrap;color:#fff9db;letter-spacing:.03em;padding:.11em .65em .16em 1.1em;background:#1e1a35d9;clip-path:polygon(0 15%,1% 15%,1% 0,99% 0,99% 15%,100% 15%,100% 85%,99% 85%,99% 100%,1% 100%,1% 85%,0 85%)}
+.motto{width:100%;padding-inline:.25em;text-indent:.7em}
+.menu{top:61%;gap:1.2dvh;width:min(25vw,40dvh);min-width:220px;filter:drop-shadow(0 var(--unit) 0 #17123166)}
+.menu .gold{min-height:clamp(62px,9.2dvh,114px)}
+.menu:has(#new:not([hidden])){top:58%}
+.edge{left:0;right:0;bottom:max(3.1dvh,env(safe-area-inset-bottom));font-size:clamp(17px,1.42vw,24px);color:#fff4df;text-shadow:var(--shadow)}
+.hint{display:flex;align-items:center;gap:.32em}
+kbd{display:grid;place-items:center;min-width:1.5em;padding:0 .26em;height:1.4em;border:2px solid #bfc6dd;border-bottom-width:4px;background:#2c3557;font:inherit;font-size:.91em}
+kbd:last-child{margin-left:1em}
+
+/* 序章只保留一处推进动作；窄屏把对话放在工位下方。 */
+#desk{background:#17172f}
+.work,.work:after{position:absolute;inset:0;background:url("assets/office.png") 35% center/cover no-repeat}
+.work:after{content:"";background-image:url("assets/office2.png");animation:blink .46s steps(1,end) infinite}
+#message{position:absolute;right:5%;top:35%;width:min(32vw,520px);display:grid;gap:2dvh;animation:pop .18s steps(4)}
+.bubble{position:relative;color:var(--ink);border:5px solid var(--ink);padding:.8em 1em 1.1em;background:#fff6d7;box-shadow:inset 0 -6px #f3c588,0 5px #15162e77;font-size:clamp(18px,2.2vw,36px)}
+.bubble strong{display:inline-block;background:#a52b33;color:white;font-weight:400;padding:0 .4em;margin-bottom:.4em}
+.bubble:before{content:"";position:absolute;left:-25px;top:54%;width:26px;height:22px;background:var(--ink);clip-path:polygon(100% 0,100% 100%,0 100%)}
+#notice{background:#080914;display:grid;place-items:center;overflow:auto;padding:clamp(70px,10dvh,120px) 22px 5dvh}
+.letter{width:min(100%,460px,62dvh);text-align:center;animation:reveal 1.1s steps(8) both;font-size:clamp(17px,min(3dvh,3vw),24px)}
+.caption{color:#bcc3df;letter-spacing:.15em}
+.letter h2,dialog h2{font:400 1.5em/1.1 var(--face);color:var(--gold);letter-spacing:.06em}
+.letter h2{font-size:2.7em;margin:.14em 0 .32em;text-shadow:0 4px #903834}
+.letter dl{margin:0 auto 1em;border-block:2px dashed #505676;padding:.6em 0}
+.letter dl div{display:flex;justify-content:space-between;padding:.18em 0}
+.letter dd{color:var(--gold);margin:0}
+.letter>p:last-of-type{font-size:.9em}
+.letter button,dialog .key{font-size:1em;min-height:max(52px,2.65em);margin-top:1em}
+@keyframes pop{from{transform:translateY(12px);opacity:0}}
+@keyframes reveal{0%,36%{opacity:0}100%{opacity:1}}
+
+/* 原生对话框限制键盘焦点；不支持写入存档时，持续提示玩家。 */
+dialog{--unit:3px;max-width:none;width:min(90%,430px);max-height:90dvh;overflow:auto;border:4px solid var(--ink);padding:clamp(18px,4vw,30px);background:#242f51;color:var(--paper);box-shadow:inset 0 0 0 3px #65729b,0 6px var(--ink);text-align:center;font-size:clamp(18px,2vw,22px)}
+dialog::backdrop{background:#0d1025a8}
+dialog h2{margin-bottom:.5em}
+dialog p{font-size:.95em;margin:.75em 0;text-align:left}
+dialog .note,#settings p{font-size:.85em;color:#cbd6fb}
+dialog .key+.key{margin-top:.35em}
+[data-setting]{width:100%;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #465074;min-height:56px}
+[data-setting] span{display:block;background:#4e597c;padding:.06em .65em;font-size:.86em}
+[data-setting][aria-checked=true] span{background:#ffd550;color:var(--ink)}
+#warning{position:fixed;z-index:10;bottom:5px;left:50%;transform:translateX(-50%);font-size:16px;text-align:center;padding:5px 10px;background:#842336;color:white;max-width:92%;width:max-content;pointer-events:none}
+
+/* 竖屏增加天空和道路，确保太阳在头盔左边、按钮在轮胎下方。 */
+@media(max-aspect-ratio: 11/10){
+  :root{--unit:clamp(2px,.72vw,4px);--margin:5vw}
+  #title{--axis:50%;--mark:min(83vw,44dvh)}
+  #title .brand{top:10.8%;gap:1.15dvh}
+  .motto{font-size:calc(var(--mark)/21.5);letter-spacing:0}
+  /* 宽度有余量时把太阳放在左边，接近平板比例时靠右边缘截取，避免留白。 */
+  #title .layer img{object-position:max(100%,calc(59.46% - 32.46vw)) center}
+  .birds,.water{display:none}
+  .rider{width:min(73vw,37dvh);bottom:26.5%;right:7vw}
+  .menu,.menu:has(#new:not([hidden])){top:75%;width:min(69vw,37dvh);min-width:205px;gap:.75dvh}
+  .menu .key{font-size:clamp(20px,2.9dvh,34px);min-height:max(48px,7.1dvh)}
+  .menu .gold{min-height:max(50px,7.9dvh)}
+  .menu:has(#new:not([hidden])){display:grid;grid-template-columns:1fr 1fr;gap:.7dvh 6px;width:min(87vw,48dvh)}
+  .menu:has(#new:not([hidden])) .gold{grid-column:span 2}
+  .menu:has(#new:not([hidden])) .key:not(.gold){font-size:clamp(16px,2.3dvh,26px);gap:.34em}
+  .edge{justify-content:center;bottom:max(2dvh,env(safe-area-inset-bottom));font-size:clamp(15px,2dvh,21px)}
+  .hint{display:none}
+  .work,.work:after{background-size:auto 100%;background-position:28% center}
+  .work{height:62%}
+  #message{top:55%;left:50%;transform:translateX(-50%);width:min(87vw,440px);animation:none}
+  .bubble{font-size:clamp(20px,3dvh,30px)}
+  .bubble:before{display:none}
+  .letter{width:min(100%,460px);font-size:clamp(18px,2.65dvh,25px)}
+}
+@media(max-width:560px){
+  .hud{top:max(1.85dvh,env(safe-area-inset-top))}
+  .tool{width:44px}
+  #bay{font-size:20px;gap:5px}
+  .tools{gap:6px}
+}
+@media(max-width:359px){#full{display:none}}
+@media(max-height:670px) and (max-aspect-ratio:11/10){
+  #title{--mark:min(86vw,46dvh)}
+  .edge{bottom:1.2dvh}
+}
+@media(max-height:555px) and (max-aspect-ratio:11/10){
+  .edge{display:none}
+  #title .brand{top:14%}
+  .menu,.menu:has(#new:not([hidden])){top:70%}
+  .rider{bottom:31%;width:30dvh}
+}
+@media(max-height:680px) and (min-aspect-ratio:11/10){
+  #title{--mark:min(42vw,65dvh)}
+  .menu{min-width:185px;gap:4px;top:57%}
+  .menu:has(#new:not([hidden])){top:54%}
+  .menu .key,.menu .gold{min-height:max(44px,8.5dvh);font-size:clamp(18px,4dvh,24px)}
+  .edge{bottom:2%;font-size:15px}
+  .motto{font-size:max(12px,calc(var(--mark)/22));width:max(100%,21em)}
+  .tool{width:44px}
+}
+@media(max-height:500px) and (min-aspect-ratio:11/10){
+  .edge{display:none}
+  #title .brand{top:19%;gap:1.2dvh}
+  .hud{top:1.8dvh}
+  .menu{top:62%}
+  .menu:has(#new:not([hidden])){top:59%;display:grid;grid-template-columns:1fr 1fr;width:max(260px,42vw)}
+  .menu:has(#new:not([hidden])) .gold{grid-column:span 2}
+  .menu:has(#new:not([hidden])) .key:not(.gold){font-size:15px}
+  .letter{width:70%;max-width:380px}
+  #notice{padding-top:12px}
+  .letter dl{margin-bottom:.5em}
+  .letter button{margin-top:.5em}
+  .letter h2{font-size:2em}
+}
+@media(min-aspect-ratio:19/10){
+  .water{display:none}
+  #title{--axis:calc(29vw - var(--margin))}
+}
+@media(prefers-reduced-motion:reduce){
+  #stage *,.work:after,.rider:after{animation:none!important}
+  #pause,[data-setting="motion"]{display:none}
+}
+.still #stage *,.still #stage *:after{animation:none!important}

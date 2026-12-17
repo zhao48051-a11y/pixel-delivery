@@ -1,0 +1,20 @@
+/* 红灯只临时占用短消息的位置。提示条和右手起步键都能点，避免遮住骑手。 */
+#ride:has(#launch:not([hidden])) #roadNote{visibility:hidden}
+#ride #launch{
+  position:absolute;left:50%;bottom:21%;transform:translateX(-50%);
+  width:15em;max-width:94vw;font-size:clamp(16px,1.5vw,22px);padding:7px 4px 12px;
+  background:#1a2340;color:#fff6da;border-color:#ff987d;white-space:nowrap;
+}
+#launch:before{content:'';display:inline-block;width:.7em;height:.7em;background:#ff5c55;margin-right:.5em;box-shadow:0 0 0 2px #531e31}
+#launch:after{content:'';position:absolute;bottom:2px;left:0;width:var(--charge);height:5px;background:#ff9573}
+#ride #launch.go,#ride #drift.go{background:#77f8b3;color:#0c2634;border-color:#122041;box-shadow:inset 0 3px #ddffe4,inset 0 -4px #22ad83}
+#launch.go:before,#launch.go:after{background:#10543d;box-shadow:none}
+/* 短屏为方向盘和右侧加速键留出空间。 */
+@media(max-width:960px){#ride #launch{bottom:33%}}
+@media(max-width:760px) and (orientation:portrait){#ride #launch{bottom:calc(max(11px,env(safe-area-inset-bottom)) + 244px)}}
+@media(max-width:760px) and (max-height:720px) and (orientation:portrait){
+  #ride #launch{bottom:calc(max(11px,env(safe-area-inset-bottom)) + 166px);font-size:14px}
+  /* 低电时漂移键向上让位给换电键，起步提示只占左侧空位。 */
+  #ride:has(#charge:not([hidden])) #launch{left:3vw;transform:none;max-width:calc(94vw - 114px)}
+}
+@media(orientation:landscape) and (max-height:540px){#ride #launch{bottom:20%;left:46%;font-size:14px;min-height:38px}}

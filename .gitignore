@@ -10,3 +10,8 @@ release/
 __pycache__/
 .DS_Store
 Thumbs.db
+# 网页回归报告、截图与申报资料仅保存在本地。
+/tests/*-result.txt
+/shots/
+/小程序资料/
+/.taste-skill/

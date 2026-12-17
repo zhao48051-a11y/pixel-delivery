@@ -1,0 +1,34 @@
+/* 熟人名册沿用接单面板的亮黄色和薄荷绿。人物肖像保持原生像素，不另发起图片请求。 */
+#sheet .friend-list{display:grid;gap:6px}
+#sheet .friend-row,#sheet .friend-chat{
+  display:flex;width:100%;align-items:center;gap:10px;padding:9px;
+  border:2px solid var(--frame);background:#18233f;box-shadow:inset 0 2px #495b7b;
+  text-align:left;color:var(--paper);font:inherit;line-height:1.22;
+}
+#sheet .friend-row:hover:enabled,#sheet .friend-row:focus-visible{border-color:var(--hi)}
+#sheet .friend-row small{display:block;font-size:.8em;color:var(--fog)}
+#sheet .friend-name{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+#sheet .friend-spot{flex:none;margin-left:auto;font-size:.85em;color:var(--mint)}
+#sheet .friend-face{width:46px;height:46px;background:#3a4b72;flex:none;image-rendering:pixelated}
+#sheet .friend-chat .friend-face{width:66px;height:66px}
+#sheet .friend-chat{margin-bottom:10px}
+#sheet .friend-hearts{display:flex;gap:3px;align-items:center}
+#sheet .friend-chat .friend-hearts{margin-top:7px}
+#sheet .friend-hearts i{
+  width:14px;height:12px;background:#54678f;
+  clip-path:polygon(0 16%,14% 16%,14% 0,43% 0,43% 16%,57% 16%,57% 0,86% 0,86% 16%,100% 16%,100% 50%,86% 50%,86% 66%,72% 66%,72% 83%,57% 83%,57% 100%,43% 100%,43% 83%,28% 83%,28% 66%,14% 66%,14% 50%,0 50%);
+}
+#sheet .friend-hearts .lit{background:#ff778a}
+#sheet .friend-result{
+  border:2px solid var(--mint);box-shadow:inset 0 -3px #0b2939;
+  background:#113a49;color:#baffe1;margin:10px 0;padding:12px;font-size:1.1em;
+}
+/* 小屏保留每行足够的点击高度，缩减头像和文字间距。 */
+@media(max-width:440px){
+  #sheet .friend-row{gap:6px;padding:7px 5px;font-size:16px}
+  #sheet .friend-row .friend-face{width:36px;height:36px}
+  #sheet .friend-name{gap:5px}
+  #sheet .friend-hearts i{width:11px;height:10px}
+  #sheet .friend-chat .friend-face{width:50px;height:50px}
+  #sheet .friend-chat{font-size:16px}
+}
