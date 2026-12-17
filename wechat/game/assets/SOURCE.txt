@@ -1,0 +1,6 @@
+缝合像素字体 Fusion Pixel 12px Proportional zh-Hans
+Copyright (c) 2022, TakWolf (https://takwolf.com).
+2026.11.10 版本，裁剪为本游戏用字的子集 PixelWanDelivery。
+https://fusion-pixel-font.takwolf.com/fusion-pixel-12px-proportional-zh_hans.otf.woff2
+https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10
+授权见 LICENSE-OFL.txt，上游字体许可见 UPSTREAM-LICENSES.txt。

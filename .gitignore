@@ -1,0 +1,12 @@
+# 代码上传密钥、个人配置与本机产物均不进入仓库。
+*.key
+*.pem
+*.p12
+*.pfx
+.env*
+project.private.config.json
+node_modules/
+release/
+__pycache__/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,15 @@
+{
+  "name": "pixel-delivery-wechat",
+  "version": "0.11.0",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "test": "node tests/play.cjs",
+    "preview": "node tools/ci.cjs preview",
+    "upload": "node tools/ci.cjs upload"
+  },
+  "devDependencies": {
+    "miniprogram-ci": "2.1.31",
+    "playwright": "1.56.1"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "appid": "wx68e59c1214f9697e",
+  "projectname": "代码跑起来了",
+  "description": "像素湾骑手的三十天",
+  "compileType": "game",
+  "miniprogramRoot": "game/",
+  "libVersion": "latest",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "minified": true,
+    "enhance": true,
+    "compileWorklet": false,
+    "uploadWithSourceMap": false
+  }
+}

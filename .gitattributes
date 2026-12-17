@@ -1,0 +1,6 @@
+# 保持不同系统生成的游戏脚本换行一致，不转换二进制素材。
+* text=auto eol=lf
+*.png binary
+*.ttf binary
+*.mp3 binary
+*.wav binary
